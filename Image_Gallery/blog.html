@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - GalleryPro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .blog-card {
+            transition: all 0.3s ease;
+            perspective: 1000px;
+        }
+        
+        .blog-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .blog-card:hover .blog-card-inner {
+            transform: translateY(-5px);
+        }
+        
+        .blog-img {
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .blog-card:hover .blog-img {
+            transform: scale(1.03);
+        }
+        
+        .read-more-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .modal-content {
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        
+        .modal-open .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        #post-modal {
+            transition: opacity 0.3s ease;
+        }
+        
+        #post-modal.modal-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            light: '#3b82f6',
+                            dark: '#2563eb'
+                        },
+                        secondary: {
+                            light: '#f59e0b',
+                            dark: '#d97706'
+                        },
+                        accent: {
+                            light: '#10b981',
+                            dark: '#059669'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="light bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 min-h-screen transition-colors duration-300">
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-camera-retro text-2xl text-primary-light dark:text-primary-dark"></i>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-primary-light to-accent-light dark:from-primary-dark dark:to-accent-dark bg-clip-text text-transparent">GalleryPro</h1>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="index.html" class="nav-link font-medium hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300 group">
+                    <span class="relative">
+                        Home
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+                <a href="about.html" class="nav-link font-medium hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300 group">
+                    <span class="relative">
+                        About
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+                <a href="blog.html" class="nav-link active font-medium text-primary-light dark:text-primary-dark group">
+                    <span class="relative">
+                        Blog
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" aria-label="Toggle dark/light mode" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i id="theme-icon" class="fas fa-sun text-yellow-500 dark:text-yellow-300"></i>
+                </button>
+                
+                <button id="menu-toggle" aria-label="Open navigation menu" class="md:hidden p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i id="menu-icon" class="fas fa-bars text-gray-700 dark:text-gray-300"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 shadow-lg transition-all duration-300 overflow-hidden">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="index.html" class="nav-link py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">Home</a>
+                <a href="about.html" class="nav-link py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">About</a>
+                <a href="blog.html" class="nav-link active py-2 px-3 rounded-lg bg-gray-100 dark:bg-gray-700 text-primary-light dark:text-primary-dark font-medium">Blog</a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="py-12 px-4 transition-colors duration-300">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800 dark:text-white">GalleryPro Blog</h1>
+                <p class="max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
+                    Discover the latest insights, tutorials, and news about photography, web design, and creative technology.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Blog Post 1 -->
+                <div class="blog-card rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="blog-card-inner bg-white dark:bg-gray-800 h-full flex flex-col">
+                        <div class="overflow-hidden">
+                            <img src="/images/blog-1.jpg" alt="Responsive Web Design" class="blog-img w-full" data-img="/images/blog-1.jpg">
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span class="mr-3">June 15, 2024</span>
+                                <span>8 min read</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3">Responsive Web Design Principles</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Learn the core principles of responsive web design and how to create layouts that adapt seamlessly to any device...
+                            </p>
+                            <button class="read-more-btn text-primary-light dark:text-primary-dark font-medium hover:underline" data-index="0">
+                                Read More →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Blog Post 2 -->
+                <div class="blog-card rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="blog-card-inner bg-white dark:bg-gray-800 h-full flex flex-col">
+                        <div class="overflow-hidden">
+                            <img src="/images/blog-2.jpg" alt="JavaScript Best Practices" class="blog-img w-full" data-img="/images/blog-2.jpg">
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span class="mr-3">June 10, 2024</span>
+                                <span>12 min read</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3">JavaScript Best Practices</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Discover essential best practices for writing clean, maintainable JavaScript code that scales with your projects...
+                            </p>
+                            <button class="read-more-btn text-primary-light dark:text-primary-dark font-medium hover:underline" data-index="1">
+                                Read More →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Blog Post 3 -->
+                <div class="blog-card rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="blog-card-inner bg-white dark:bg-gray-800 h-full flex flex-col">
+                        <div class="overflow-hidden">
+                            <img src="/images/blog-3.jpg" alt="Modern CSS Techniques" class="blog-img w-full" data-img="/images/blog-3.jpg">
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span class="mr-3">June 5, 2024</span>
+                                <span>10 min read</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3">Modern CSS Techniques</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Explore cutting-edge CSS features including Grid, Flexbox, and custom properties to create stunning layouts...
+                            </p>
+                            <button class="read-more-btn text-primary-light dark:text-primary-dark font-medium hover:underline" data-index="2">
+                                Read More →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Blog Post 4 -->
+                <div class="blog-card rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="blog-card-inner bg-white dark:bg-gray-800 h-full flex flex-col">
+                        <div class="overflow-hidden">
+                            <img src="/images/blog-4.jpg" alt="Web Accessibility" class="blog-img w-full" data-img="/images/blog-4.jpg">
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span class="mr-3">May 28, 2024</span>
+                                <span>15 min read</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3">Web Accessibility Guide</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Learn how to make your websites accessible to everyone, following WCAG guidelines and inclusive design principles...
+                            </p>
+                            <button class="read-more-btn text-primary-light dark:text-primary-dark font-medium hover:underline" data-index="3">
+                                Read More →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Blog Post 5 -->
+                <div class="blog-card rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="blog-card-inner bg-white dark:bg-gray-800 h-full flex flex-col">
+                        <div class="overflow-hidden">
+                            <img src="/images/blog-5.jpg" alt="Performance Optimization" class="blog-img w-full" data-img="/images/blog-5.jpg">
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span class="mr-3">May 20, 2024</span>
+                                <span>9 min read</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3">Performance Optimization</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Essential techniques to optimize your website's performance for faster load times and better user experience...
+                            </p>
+                            <button class="read-more-btn text-primary-light dark:text-primary-dark font-medium hover:underline" data-index="4">
+                                Read More →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Blog Post 6 -->
+                <div class="blog-card rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="blog-card-inner bg-white dark:bg-gray-800 h-full flex flex-col">
+                        <div class="overflow-hidden">
+                            <img src="/images/blog-6.jpg" alt="UX/UI Design" class="blog-img w-full" data-img="/images/blog-6.jpg">
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span class="mr-3">May 15, 2024</span>
+                                <span>11 min read</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3">UX/UI Design Principles</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Fundamental principles of user experience and interface design to create intuitive and engaging digital products...
+                            </p>
+                            <button class="read-more-btn text-primary-light dark:text-primary-dark font-medium hover:underline" data-index="5">
+                                Read More →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 flex justify-center">
+                <button class="bg-primary-light dark:bg-primary-dark text-white px-6 py-3 rounded-lg font-medium hover:bg-opacity-90 transition-all duration-300 flex items-center space-x-2 shadow hover:shadow-md">
+                   
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Blog Post Modal -->
+    <div id="post-modal" class="fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="modal-content bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <button id="closePostModal" class="absolute top-4 right-4 text-3xl text-gray-500 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="modalImg" src="" alt="" class="w-full h-64 object-cover">
+            <div class="p-6">
+                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <span id="modalDate" class="mr-3">June 15, 2024</span>
+                    <span id="modalReadTime">8 min read</span>
+                </div>
+                <h2 id="modalTitle" class="text-2xl font-bold text-gray-800 dark:text-white mb-4"></h2>
+                <div id="modalContent" class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300">
+                    <!-- Content will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-8 transition-colors duration-300">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-gray-800 dark:text-white">GalleryPro</h3>
+                    <p class="text-sm">Showcasing the world's most beautiful moments through professional photography.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Home</a></li>
+                        <li><a href="about.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">About</a></li>
+                        <li><a href="blog.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Blog</a></li>
+                        <li><a href="contact.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Categories</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Photography</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Web Design</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Development</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Tutorials</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Newsletter</h4>
+                    <p class="text-sm mb-4">Subscribe to get updates on new articles and photography tips.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email" class="px-4 py-2 rounded-l-lg w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark">
+                        <button class="bg-primary-light dark:bg-primary-dark text-white px-4 py-2 rounded-r-lg hover:bg-opacity-90 transition-colors duration-300">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-gray-700 mt-8 pt-6 text-sm text-center">
+                <p>&copy; 2024 GalleryPro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Theme toggle
+        function setTheme(isDark) {
+            if (isDark) {
+                $('html').addClass('dark');
+                $('#theme-icon').removeClass('fa-sun').addClass('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                $('html').removeClass('dark');
+                $('#theme-icon').removeClass('fa-moon').addClass('fa-sun');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        
+        // Check for saved theme preference or use system preference
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+            setTheme(true);
+        }
+        
+        $('#theme-toggle').on('click', function() {
+            const isDark = $('html').hasClass('dark');
+            setTheme(!isDark);
+        });
+        
+        // Mobile menu toggle
+        $('#menu-toggle').on('click', function() {
+            $('#mobile-menu').slideToggle(300);
+            $('#menu-icon').toggleClass('fa-bars fa-times');
+        });
+        
+        // Blog post modal functionality
+        const blogPosts = [
+            {
+                title: "Responsive Web Design Principles",
+                date: "June 15, 2024",
+                readTime: "8 min read",
+                image: "/images/blog-1.jpg",
+                content: `
+                    <p>Responsive web design has become an essential skill for modern web developers. With the proliferation of devices with different screen sizes, creating websites that adapt seamlessly has never been more important.</p>
+                    <h3>Core Principles</h3>
+                    <ul>
+                        <li><strong>Fluid Grids:</strong> Use percentage-based widths instead of fixed pixels</li>
+                        <li><strong>Flexible Images:</strong> Ensure images scale appropriately</li>
+                        <li><strong>Media Queries:</strong> Apply different styles for different viewport sizes</li>
+                    </ul>
+                    <p>By implementing these principles, you can create websites that provide an optimal viewing experience across a wide range of devices.</p>
+                `
+            },
+            {
+                title: "JavaScript Best Practices",
+                date: "June 10, 2024",
+                readTime: "12 min read",
+                image: "/images/blog-2.jpg",
+                content: `
+                    <p>Writing clean, maintainable JavaScript is crucial for long-term project success. Here are some key best practices to follow:</p>
+                    <h3>Code Organization</h3>
+                    <p>Structure your code in a modular way, separating concerns into different files and functions. This makes your code more maintainable and easier to test.</p>
+                    <h3>Variable Naming</h3>
+                    <p>Use descriptive variable names that clearly indicate their purpose. Avoid single-letter variables except in simple loops.</p>
+                `
+            },
+            {
+                title: "Modern CSS Techniques",
+                date: "June 5, 2024",
+                readTime: "10 min read",
+                image: "/images/blog-3.jpg",
+                content: `
+                    <p>Modern CSS offers powerful layout tools that have revolutionized web design. Here are some key techniques:</p>
+                    <h3>CSS Grid</h3>
+                    <p>CSS Grid provides a two-dimensional layout system that makes complex designs much easier to implement.</p>
+                    <h3>Flexbox</h3>
+                    <p>Flexbox is perfect for one-dimensional layouts where you need precise control over alignment and distribution.</p>
+                `
+            },
+            {
+                title: "Web Accessibility Guide",
+                date: "May 28, 2024",
+                readTime: "15 min read",
+                image: "/images/blog-4.jpg",
+                content: `
+                    <p>Web accessibility ensures that your website can be used by everyone, including people with disabilities. Key considerations include:</p>
+                    <h3>Semantic HTML</h3>
+                    <p>Using proper HTML elements helps screen readers interpret your content correctly.</p>
+                    <h3>Keyboard Navigation</h3>
+                    <p>Ensure all functionality is available via keyboard for users who can't use a mouse.</p>
+                `
+            },
+            {
+                title: "Performance Optimization",
+                date: "May 20, 2024",
+                readTime: "9 min read",
+                image: "/images/blog-5.jpg",
+                content: `
+                    <p>Optimizing website performance leads to better user experience and improved search rankings. Key techniques include:</p>
+                    <h3>Image Optimization</h3>
+                    <p>Compress and properly size images to reduce load times.</p>
+                    <h3>Lazy Loading</h3>
+                    <p>Load resources only when they're needed to improve initial page load speed.</p>
+                `
+            },
+            {
+                title: "UX/UI Design Principles",
+                date: "May 15, 2024",
+                readTime: "11 min read",
+                image: "/images/blog-6.jpg",
+                content: `
+                    <p>Good UX/UI design creates intuitive and enjoyable experiences for users. Fundamental principles include:</p>
+                    <h3>Consistency</h3>
+                    <p>Maintain consistent patterns throughout your interface to reduce cognitive load.</p>
+                    <h3>Feedback</h3>
+                    <p>Provide clear feedback for user actions to create a responsive feel.</p>
+                `
+            }
+        ];
+        
+        function openPostModal(index) {
+            const post = blogPosts[index];
+            $('#modalImg').attr('src', post.image); // Use local image path
+            $('#modalTitle').text(post.title);
+            $('#modalDate').text(post.date);
+            $('#modalReadTime').text(post.readTime);
+            $('#modalContent').html(post.content);
+            $('#post-modal').addClass('modal-open').css({
+                'opacity': '1',
+                'pointer-events': 'auto'
+            });
+        }
+        
+        function closePostModal() {
+            $('#post-modal').removeClass('modal-open').css({
+                'opacity': '0',
+                'pointer-events': 'none'
+            });
+        }
+        
+        // Add click handler to all read more buttons
+        $('.read-more-btn').on('click', function() {
+            const postIndex = $(this).data('index');
+            openPostModal(postIndex);
+        });
+        
+        $('#closePostModal').on('click', closePostModal);
+        
+        // Close modal when clicking outside content
+        $('#post-modal').on('click', function(e) {
+            if (e.target === this) {
+                closePostModal();
+            }
+        });
+        
+        // Close modal with Escape key
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && $('#post-modal').hasClass('modal-open')) {
+                closePostModal();
+            }
+        });
+    </script>
+</body>
+</html>

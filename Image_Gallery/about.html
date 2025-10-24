@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - GalleryPro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Add any custom styles here */
+        .team-card {
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .team-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .team-social a {
+            transition: all 0.3s ease;
+        }
+        
+        .team-social a:hover {
+            transform: translateY(-3px);
+        }
+        
+        .dark .team-card {
+            background: #1f2937;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            light: '#3b82f6',
+                            dark: '#2563eb'
+                        },
+                        secondary: {
+                            light: '#f59e0b',
+                            dark: '#d97706'
+                        },
+                        accent: {
+                            light: '#10b981',
+                            dark: '#059669'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="light bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 min-h-screen transition-colors duration-300">
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-camera-retro text-2xl text-primary-light dark:text-primary-dark"></i>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-primary-light to-accent-light dark:from-primary-dark dark:to-accent-dark bg-clip-text text-transparent">GalleryPro</h1>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="index.html" class="nav-link font-medium hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300 group">
+                    <span class="relative">
+                        Home
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+                <a href="about.html" class="nav-link active font-medium text-primary-light dark:text-primary-dark group">
+                    <span class="relative">
+                        About
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+                <a href="blog.html" class="nav-link font-medium hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300 group">
+                    <span class="relative">
+                        Blog
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" aria-label="Toggle dark/light mode" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i id="theme-icon" class="fas fa-sun text-yellow-500 dark:text-yellow-300"></i>
+                </button>
+                
+                <button id="menu-toggle" aria-label="Open navigation menu" class="md:hidden p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i id="menu-icon" class="fas fa-bars text-gray-700 dark:text-gray-300"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 shadow-lg transition-all duration-300 overflow-hidden">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="index.html" class="nav-link py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">Home</a>
+                <a href="about.html" class="nav-link active py-2 px-3 rounded-lg bg-gray-100 dark:bg-gray-700 text-primary-light dark:text-primary-dark font-medium">About</a>
+                <a href="blog.html" class="nav-link py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">Blog</a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="py-12 px-4 transition-colors duration-300">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-yellow-300 transition-colors duration-300">Meet Our Team</h2>
+                <p class="max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
+                    We're a passionate group of designers, developers, dedicated to creating beautiful visual experiences.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Team Member 1 -->
+                <div class="team-card">
+                    <div class="team-card-inner p-6">
+                        <div class="team-img-container rounded-lg overflow-hidden mb-4">
+                            <img src="/images/img-a-1.jpg" alt="Sarah Johnson" class="team-img">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Abdirisak Mohamamed Abdulle</h3>
+                        <p class="team-title text-primary-light dark:text-primary-dark font-medium mb-3">Project Manager</p>
+                        <p class="team-description text-gray-600 dark:text-gray-300 mb-4">
+                            With 10+ years in UI/UX design, Sarah creates intuitive and beautiful interfaces that users love.
+                        </p>
+                        <div class="team-social flex space-x-4">
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-dribbble"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Team Member 2 -->
+                <div class="team-card">
+                    <div class="team-card-inner p-6">
+                        <div class="team-img-container rounded-lg overflow-hidden mb-4">
+                            <img src="/images/img-a-1.jpg" alt="Michael Chen" class="team-img">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Farhan Salah Awil</h3>
+                        <p class="team-title text-primary-light dark:text-primary-dark font-medium mb-3">ANLYSIS</p>
+                        <p class="team-description text-gray-600 dark:text-gray-300 mb-4">
+                            Michael specializes in responsive web design and bringing creative concepts to life with clean code.
+                        </p>
+                        <div class="team-social flex space-x-4">
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-github"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-codepen"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Team Member 3 -->
+                <div class="team-card">
+                    <div class="team-card-inner p-6">
+                        <div class="team-img-container rounded-lg overflow-hidden mb-4">
+                            <img src="/images/img-a-2.jpg" alt="Emma Rodriguez" class="team-img">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Safiyo Abdiasis Abdullahi</h3>
+                        <p class="team-title text-primary-light dark:text-primary-dark font-medium mb-3">UX/UI</p>
+                        <p class="team-description text-gray-600 dark:text-gray-300 mb-4">
+                            Emma's artistic eye captures stunning visuals that tell compelling stories through imagery.
+                        </p>
+                        <div class="team-social flex space-x-4">
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-500px"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-behance"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Team Member 4 -->
+                <div class="team-card">
+                    <div class="team-card-inner p-6">
+                        <div class="team-img-container rounded-lg overflow-hidden mb-4">
+                            <img src="/images/img-a-2.jpg" alt="David Kim" class="team-img">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Ramlo Abdullahi Hussein</h3>
+                        <p class="team-title text-primary-light dark:text-primary-dark font-medium mb-3">script Guide</p>
+                        <p class="team-description text-gray-600 dark:text-gray-300 mb-4">
+                            David builds robust systems that power our gallery platform with speed and reliability.
+                        </p>
+                        <div class="team-social flex space-x-4">
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-github"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-stack-overflow"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Team Member 5 -->
+                <div class="team-card">
+                    <div class="team-card-inner p-6">
+                        <div class="team-img-container rounded-lg overflow-hidden mb-4">
+                            <img src="/images/img-a-2.jpg" alt="Lisa Wong" class="team-img">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Nefiso Hussein Abdi</h3>
+                        <p class="team-title text-primary-light dark:text-primary-dark font-medium mb-3">Script Fuctionality</p>
+                        <p class="team-description text-gray-600 dark:text-gray-300 mb-4">
+                            Lisa ensures our platform meets user needs through data-driven research and testing.
+                        </p>
+                        <div class="team-social flex space-x-4">
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-medium"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Team Member 6 -->
+                <div class="team-card">
+                    <div class="team-card-inner p-6">
+                        <div class="team-img-container rounded-lg overflow-hidden mb-4">
+                            <img src="/images/img-a-2.jpg" alt="James Wilson" class="team-img">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Hafso Osaman Said</h3>
+                        <p class="team-title text-primary-light dark:text-primary-dark font-medium mb-3">Layout Customisation</p>
+                        <p class="team-description text-gray-600 dark:text-gray-300 mb-4">
+                            James keeps our projects on track and our team aligned with business goals and deadlines.
+                        </p>
+                        <div class="team-social flex space-x-4">
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-icon text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark"><i class="fas fa-globe"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-20 text-center">
+                <h3 class="text-2xl font-bold mb-6 text-gray-800 dark:text-white">About This Project!</h3>
+                <div class="max-w-4xl mx-auto text-gray-600 dark:text-gray-400 space-y-4">
+                    <p>
+                        GalleryPro is a modern web platform designed to help photographers, designers, and creative professionals easily showcase their visual work online. Our goal is to provide a seamless and visually appealing experience for both creators and viewers.
+                    </p>
+                    <p>
+                        The project started as a simple image gallery and has grown into a feature-rich solution supporting portfolios, blogs, and customizable layouts. GalleryPro makes it easy to organize, present, and share creative content with the world.
+                    </p>
+                    <p>
+                        Built by a diverse team with expertise in design, development, and user experience, GalleryPro combines beautiful design with innovative technology to empower creatives everywhere.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-8 transition-colors duration-300">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-gray-800 dark:text-white">GalleryPro</h3>
+                    <p class="text-sm">Showcasing the world's most beautiful moments through professional photography.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Home</a></li>
+                        <li><a href="about.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">About</a></li>
+                        <li><a href="blog.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Blog</a></li>
+                        <li><a href="contact.html" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Connect</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Twitter</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Instagram</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">LinkedIn</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">GitHub</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-gray-700 mt-8 pt-6 text-sm text-center">
+                <p>&copy; 2024 GalleryPro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Theme toggle
+        function setTheme(isDark) {
+            if (isDark) {
+                $('html').addClass('dark');
+                $('#theme-icon').removeClass('fa-sun').addClass('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                $('html').removeClass('dark');
+                $('#theme-icon').removeClass('fa-moon').addClass('fa-sun');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        
+        // Check for saved theme preference or use system preference
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+            setTheme(true);
+        }
+        
+        $('#theme-toggle').on('click', function() {
+            const isDark = $('html').hasClass('dark');
+            setTheme(!isDark);
+        });
+        
+        // Mobile menu toggle - Fixed this part
+        $(document).ready(function() {
+            $('#menu-toggle').on('click', function() {
+                $('#mobile-menu').slideToggle(300);
+                $('#menu-icon').toggleClass('fa-bars fa-times');
+            });
+            
+            // Close mobile menu when clicking on a link
+            $('#mobile-menu a').on('click', function() {
+                $('#mobile-menu').slideUp(300);
+                $('#menu-icon').removeClass('fa-times').addClass('fa-bars');
+            });
+        });
+    </script>
+</body>
+</html>

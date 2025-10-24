@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Gallery Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 60;
+        }
+        
+        .close-btn:hover {
+            background: rgba(0,0,0,0.8);
+            transform: scale(1.1);
+        }
+        
+        .close-btn i {
+            transition: transform 0.3s ease;
+        }
+        
+        .close-btn:hover i {
+            transform: rotate(90deg);
+        }
+        
+        .nav-btn {
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            z-index: 60;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(0,0,0,0.8);
+        }
+        
+        .gallery-img {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-img {
+            transform: scale(1.05);
+        }
+        
+        #fullImgBox {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        #fullImgBox.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            light: '#3b82f6',
+                            dark: '#2563eb'
+                        },
+                        secondary: {
+                            light: '#f59e0b',
+                            dark: '#d97706'
+                        },
+                        accent: {
+                            light: '#10b981',
+                            dark: '#059669'
+                        }
+                    },
+                    transitionProperty: {
+                        'width': 'width',
+                        'height': 'height'
+                    },
+                    boxShadow: {
+                        'neumorphic-light': '8px 8px 16px #d1d9e6, -8px -8px 16px #ffffff',
+                        'neumorphic-dark': '8px 8px 16px #1a1a1a, -8px -8px 16px #2a2a2a'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="light bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 min-h-screen transition-colors duration-300">
+      <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-camera-retro text-2xl text-primary-light dark:text-primary-dark"></i>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-primary-light to-accent-light dark:from-primary-dark dark:to-accent-dark bg-clip-text text-transparent">GalleryImg</h1>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="index.html" class="nav-link active font-medium text-primary-light dark:text-primary-dark group">
+                    <span class="relative">
+                        Home
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+                <a href="about.html" class="nav-link font-medium hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300 group">
+                    <span class="relative">
+                        About
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+                <a href="blog.html" class="nav-link font-medium hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300 group">
+                    <span class="relative">
+                        Blog
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-light dark:bg-primary-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+                    </span>
+                </a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" aria-label="Toggle dark/light mode" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i id="theme-icon" class="fas fa-sun text-yellow-500 dark:text-yellow-300"></i>
+                </button>
+                
+                <button id="menu-toggle" aria-label="Open navigation menu" class="md:hidden p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i id="menu-icon" class="fas fa-bars text-gray-700 dark:text-gray-300"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 shadow-lg transition-all duration-300 overflow-hidden">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="index.html" class="nav-link active py-2 px-3 rounded-lg bg-gray-100 dark:bg-gray-700 text-primary-light dark:text-primary-dark font-medium">Home</a>
+                <a href="about.html" class="nav-link py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">About</a>
+                <a href="blog.html" class="nav-link py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">Blog</a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="py-8 px-4 transition-colors duration-300">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-yellow-300 transition-colors duration-300">Our Gallery</h2>
+            </div>
+            
+            <div class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-90 transition-opacity duration-300" id="fullImgBox">
+                <div class="relative w-full max-w-6xl mx-4">
+                    <button class="nav-btn prev absolute left-4 top-1/2 -translate-y-1/2 rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-all duration-300 hover:shadow-xl" id="prevImg">
+                        <i class="fas fa-chevron-left text-white"></i>
+                    </button>
+                    
+                    <div class="flex flex-col items-center">
+                        <img src="" id="fullImg" alt="" class="max-w-full max-h-[80vh] rounded-xl shadow-2xl object-contain" />
+                        <p id="img-caption" class="mt-4 text-white text-center max-w-lg"></p>
+                    </div>
+                    
+                    <button class="nav-btn next absolute right-4 top-1/2 -translate-y-1/2 rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-all duration-300 hover:shadow-xl" id="nextImg">
+                        <i class="fas fa-chevron-right text-white"></i>
+                    </button>
+                    
+                    <button class="close-btn" id="closeFullImg" aria-label="Close image viewer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    
+                    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex space-x-2" id="img-indicators"></div>
+                </div>
+            </div>
+            <!-- grid view -->
+            <div class="grid gallery-grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4" id="gallery">
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <!--  -->
+                    <img src="/images/im-g-12.jpg" alt="Nature landscape" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Mountain View</h3>
+                            <p class="text-gray-300 text-sm">Nature • Landscape</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-1.jpg" alt="Urban cityscape" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">City Lights</h3>
+                            <p class="text-gray-300 text-sm">Urban • Night</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-10.jpg" alt="Portrait photography" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Portrait</h3>
+                            <p class="text-gray-300 text-sm">People • Studio</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-11.jpg" alt="Abstract art" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Abstract Art</h3>
+                            <p class="text-gray-300 text-sm">Art • Colors</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-13.jpg" alt="Wildlife photography" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Wildlife</h3>
+                            <p class="text-gray-300 text-sm">Animals • Nature</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-2.jpg" alt="Architecture design" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Modern Architecture</h3>
+                            <p class="text-gray-300 text-sm">Buildings • Design</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-3.jpg" alt="Food photography" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Gourmet Dish</h3>
+                            <p class="text-gray-300 text-sm">Food • Restaurant</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-4.jpg" alt="Travel destination" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Exotic Location</h3>
+                            <p class="text-gray-300 text-sm">Travel • Adventure</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-5.jpg" alt="Seaside sunset" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Seaside Sunset</h3>
+                            <p class="text-gray-300 text-sm">Ocean • Evening</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-6.jpg" alt="Desert dunes" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Desert Dunes</h3>
+                            <p class="text-gray-300 text-sm">Desert • Sand</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-7.jpg" alt="Winter forest" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Winter Forest</h3>
+                            <p class="text-gray-300 text-sm">Snow • Trees</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-8.jpg" alt="Festival lights" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Festival Lights</h3>
+                            <p class="text-gray-300 text-sm">Culture • Night</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <img src="/images/img-g-9.jpg" alt="Spring blossoms" class="gallery-img w-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="text-white font-medium">Spring Blossoms</h3>
+                            <p class="text-gray-300 text-sm">Flowers • Spring</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 flex justify-center">
+                <button class="bg-primary-light dark:bg-primary-dark text-white px-6 py-3 rounded-lg font-medium hover:bg-opacity-90 transition-all duration-300 flex items-center space-x-2 shadow hover:shadow-md">
+                   
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-8 transition-colors duration-300">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-gray-800 dark:text-white">GalleryPro</h3>
+                    <p class="text-sm">Showcasing the world's most beautiful moments through professional photography.</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Home</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Gallery</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Collections</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Photographers</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Categories</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Nature</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Urban</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Portrait</a></li>
+                        <li><a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Abstract</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-gray-800 dark:text-white">Newsletter</h4>
+                    <p class="text-sm mb-4">Subscribe to get updates on new collections and featured photographers.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email" class="px-4 py-2 rounded-l-lg w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark">
+                        <button class="bg-primary-light dark:bg-primary-dark text-white px-4 py-2 rounded-r-lg hover:bg-opacity-90 transition-colors duration-300">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-gray-700 mt-8 pt-6 text-sm text-center">
+                <p>&copy; 2024 GalleryPro. All rights reserved. | <a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Privacy Policy</a> | <a href="#" class="hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-300">Terms of Service</a></p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Theme toggle
+        function setTheme(isDark) {
+            if (isDark) {
+                $('html').addClass('dark');
+                $('#theme-icon').removeClass('fa-sun').addClass('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                $('html').removeClass('dark');
+                $('#theme-icon').removeClass('fa-moon').addClass('fa-sun');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        
+        // Check for saved theme preference or use system preference
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+            setTheme(true);
+        }
+        
+        $('#theme-toggle').on('click', function() {
+            const isDark = $('html').hasClass('dark');
+            setTheme(!isDark);
+        });
+        
+        // Mobile menu toggle
+        $('#menu-toggle').on('click', function() {
+            $('#mobile-menu').slideToggle(300);
+            $('#menu-icon').toggleClass('fa-bars fa-times');
+        });
+        
+        // Gallery modal functionality
+        const galleryItems = $('.gallery-item');
+        const captions = [
+            "Beautiful mountain landscape at sunrise",
+            "Urban cityscape with vibrant night lights",
+            "Professional portrait photography in studio",
+            "Abstract art with vibrant colors and shapes",
+            "Wildlife photography in natural habitat",
+            "Modern architectural design with clean lines",
+            "Gourmet dish prepared by professional chef",
+            "Exotic travel destination with stunning views",
+            "Serene seaside sunset with waves",
+            "Majestic desert dunes under the sun",
+            "Snowy forest landscape in winter",
+            "Colorful festival lights at night",
+            "Blooming spring flowers in a garden"
+        ];
+        let currentIndex = 0;
+        
+        // Initialize modal as hidden
+        $('#fullImgBox').removeClass('show');
+        
+        function openFullImg(index) {
+            currentIndex = index;
+            const imgSrc = $(galleryItems[index]).find('img').attr('src');
+            $('#fullImg').attr('src', imgSrc);
+            $('#img-caption').text(captions[index]);
+            
+            // Update indicators
+            $('#img-indicators').empty();
+            galleryItems.each(function(i) {
+                $('#img-indicators').append(
+                    `<div class="w-3 h-3 rounded-full cursor-pointer ${i === index ? 'bg-primary-light dark:bg-primary-dark' : 'bg-gray-400'}" data-index="${i}"></div>`
+                );
+            });
+            
+            $('#fullImgBox').addClass('show');
+            $('body').css('overflow', 'hidden');
+        }
+        
+        function closeFullImg() {
+            $('#fullImgBox').removeClass('show');
+            $('body').css('overflow', 'auto');
+        }
+        
+        function navigate(direction) {
+            let newIndex = currentIndex + direction;
+            if (newIndex < 0) newIndex = galleryItems.length - 1;
+            if (newIndex >= galleryItems.length) newIndex = 0;
+            openFullImg(newIndex);
+        }
+        
+        // Event listeners
+        galleryItems.each(function(index) {
+            $(this).on('click', function() {
+                openFullImg(index);
+            });
+        });
+        
+        $('#closeFullImg').on('click', closeFullImg);
+        $('#prevImg').on('click', function() { navigate(-1); });
+        $('#nextImg').on('click', function() { navigate(1); });
+        
+        // Click on background to close
+        $('#fullImgBox').on('click', function(e) {
+            if (e.target === this) {
+                closeFullImg();
+            }
+        });
+        
+        $(document).on('keydown', function(e) {
+            if ($('#fullImgBox').hasClass('show')) {
+                if (e.key === 'Escape') closeFullImg();
+                if (e.key === 'ArrowLeft') navigate(-1);
+                if (e.key === 'ArrowRight') navigate(1);
+            }
+        });
+        
+        // Click on indicator dots
+        $(document).on('click', '#img-indicators div', function() {
+            const index = $(this).data('index');
+            openFullImg(index);
+        });
+    </script>
+</body>
+</html>
